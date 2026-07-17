@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatListener.class)
 public class ChatListenerMixin {
-    @Inject(method = "handlePlayerChatMessage", at = @At("HEAD"), remap = false)
+    @Inject(method = "m_247425_", at = @At("HEAD"), remap = false)
     private void replymod$handlePlayerChatMessage(
             PlayerChatMessage chatMessage,
             GameProfile gameProfile,
@@ -38,7 +38,7 @@ public class ChatListenerMixin {
         }
     }
 
-    @Inject(method = "handleSystemMessage", at = @At("HEAD"), remap = false)
+    @Inject(method = "m_240494_", at = @At("HEAD"), remap = false)
     private void replymod$handleSystemMessage(Component message, boolean isOverlay, CallbackInfo ci) {
         String string = message.getString();
         if (!string.contains("whisper")) {
