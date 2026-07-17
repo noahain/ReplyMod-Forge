@@ -43,7 +43,7 @@ This is **not** a NeoForge project today. The port source is **Fabric → Forge*
 | `forge-1.20.6` | 1.20.6 | 1.20.5–1.20.6 | 1.20.5+ item/data component era; still relevant for client chat APIs |
 | `forge-1.21.1` | 1.21.1 | 1.21–1.21.1 | Java 21 |
 | `forge-1.21.4` | 1.21.4 | 1.21.2–1.21.4 | Mid-1.21 |
-| `forge-1.21.10` | 1.21.10 (or 1.21.11 if preferred at implement time) | 1.21.5–1.21.11 | Closest to current Fabric code; **template branch first** |
+| `forge-1.21.10` | 1.21.10 | 1.21.5–1.21.11 | Closest to current Fabric code; **template branch first**. If Forge has no 1.21.10 build at implement time, pin the nearest available 1.21.5–1.21.11 Forge and keep the branch name. |
 | `forge-26.1` | 26.1.1 | 26.1–26.1.1 | New version schema; pin concrete Forge MDK at implement time |
 
 Epoch boundaries exist because chat command APIs, `ChatListener` signatures, Java version, and loader metadata change across these cuts—not because every patch needs its own branch.
@@ -97,7 +97,7 @@ Package remains `io.github.maheevil.replymod` unless an epoch MDK forces a diffe
 
 - Commands: `/r <message>` and `/reply <message>`.
 - On success: client sends a whisper command to `lastMessenger`.
-- If `lastMessenger` is null/empty: do not crash; prefer no-op or a clear client-only error message (pick one approach on the template branch and reuse).
+- If `lastMessenger` is null/empty: show a client-only chat error (e.g. “No one to reply to”) and return without sending a command. Same behavior on every Forge branch.
 - Player-chat path: when bound chat type indicates a private message involving sender/target, set `lastMessenger` as in current mixin.
 - System-message path: parse strings containing `whisper` / `whispers` as in current mixin.
 - Debug `System.out.println` in the current mixin should **not** be carried into Forge ports.
