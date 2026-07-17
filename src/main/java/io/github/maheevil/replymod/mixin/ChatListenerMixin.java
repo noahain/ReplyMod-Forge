@@ -29,7 +29,7 @@ public class ChatListenerMixin {
 
         if (!chat.style().isEmpty()) {
             if (name.equalsIgnoreCase("sender")) {
-                ReplyMod.lastMessenger = gameProfile.name();
+                ReplyMod.lastMessenger = gameProfile.getName();
             } else if (boundChatType.targetName().isPresent()) {
                 ReplyMod.lastMessenger = boundChatType.targetName().get().getString();
             }

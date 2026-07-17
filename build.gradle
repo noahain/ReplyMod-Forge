@@ -82,8 +82,6 @@ repositories {
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
-    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0-beta.12'
-
     annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 }
 
