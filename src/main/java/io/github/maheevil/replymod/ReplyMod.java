@@ -40,7 +40,7 @@ public class ReplyMod {
         if (lastMessenger == null || lastMessenger.isBlank()) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
-                mc.player.displayClientMessage(Component.literal("No one to reply to"), false);
+                mc.player.sendSystemMessage(Component.literal("No one to reply to"));
             }
             return 0;
         }

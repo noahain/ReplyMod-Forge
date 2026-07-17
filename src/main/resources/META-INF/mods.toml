@@ -1,27 +1,27 @@
 modLoader="javafml"
-loaderVersion="${loader_version_range}"
-license="${mod_license}"
+loaderVersion="[63,)"
+license="MPL-2.0"
 clientSideOnly=true
 
 [[mods]]
-modId="${mod_id}"
-version="${mod_version}"
-displayName="${mod_name}"
-authors="${mod_authors}"
-description='''${mod_description}'''
+modId="replymod"
+version="1.4+26.1.1-forge"
+displayName="ReplyMod"
+authors="Adelina"
 displayURL="https://github.com/AdelinaM17n/ReplyMod"
 displayTest="IGNORE_ALL_VERSION"
+description='''Adds a Reply Command that sends message to the last person who messaged you'''
 
-[[dependencies.${mod_id}]]
+[[dependencies.replymod]]
     modId="forge"
     mandatory=true
-    versionRange="${forge_version_range}"
+    versionRange="[63,)"
     ordering="NONE"
     side="CLIENT"
 
-[[dependencies.${mod_id}]]
+[[dependencies.replymod]]
     modId="minecraft"
     mandatory=true
-    versionRange="${minecraft_version_range}"
+    versionRange="[26.1.1,26.2,)"
     ordering="NONE"
     side="CLIENT"
