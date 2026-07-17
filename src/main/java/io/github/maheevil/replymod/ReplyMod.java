@@ -1,58 +1,57 @@
-/*
- * This Source Code Form is subject to the terms of the Mozilla Public
- * License, v. 2.0. If a copy of the MPL was not distributed with this
- * file, You can obtain one at https://mozilla.org/MPL/2.0/.
- */
 package io.github.maheevil.replymod;
 
+import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
-import net.fabricmc.api.ClientModInitializer;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
-import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
-import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource;
 import net.minecraft.client.Minecraft;
-import net.minecraft.commands.arguments.MessageArgument;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.network.chat.Component;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterClientCommandsEvent;
+import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-public class ReplyMod implements ClientModInitializer {
+@Mod(ReplyMod.MOD_ID)
+@Mod.EventBusSubscriber(modid = ReplyMod.MOD_ID, value = Dist.CLIENT)
+public class ReplyMod {
+    public static final String MOD_ID = "replymod";
+    public static String lastMessenger;
 
-	public static String lastMessenger;
+    public ReplyMod() {
+    }
 
-	@Override
-	public void onInitializeClient() {
-		ClientCommandRegistrationCallback.EVENT.register(
-				(dispatcher, registryAccess) -> dispatcher.register(
-						ClientCommandManager.literal("r").then(
-								ClientCommandManager.argument("message",MessageArgument.message()).executes(
-										ReplyMod::commandLogic
-								)
-						)
-				)
-		);
+    @SubscribeEvent
+    public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
+        var dispatcher = event.getDispatcher();
 
-        ClientCommandRegistrationCallback.EVENT.register(
-                (dispatcher, registryAccess) -> dispatcher.register(
-                        ClientCommandManager.literal("reply").then(
-                                ClientCommandManager.argument("message",MessageArgument.message()).executes(
-                                        ReplyMod::commandLogic
-                                )
-                        )
-                )
+        dispatcher.register(
+                Commands.literal("r")
+                        .then(Commands.argument("message", StringArgumentType.greedyString())
+                                .executes(ReplyMod::commandLogic))
         );
-	}
+        dispatcher.register(
+                Commands.literal("reply")
+                        .then(Commands.argument("message", StringArgumentType.greedyString())
+                                .executes(ReplyMod::commandLogic))
+        );
+    }
 
-	private static int commandLogic(CommandContext<FabricClientCommandSource> context){
-		assert Minecraft.getInstance().player != null;
+    private static int commandLogic(CommandContext<CommandSourceStack> context) {
+        if (lastMessenger == null || lastMessenger.isBlank()) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null) {
+                mc.player.displayClientMessage(Component.literal("No one to reply to"), false);
+            }
+            return 0;
+        }
 
-		String message = context.getArgument(
-				"message",
-				MessageArgument.Message.class
-		).text();
-		String commandToSend = "msg " + lastMessenger + " " + message;
+        String message = StringArgumentType.getString(context, "message");
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) {
+            return 0;
+        }
 
-		Minecraft.getInstance().player.connection.sendCommand(
-				commandToSend
-		);
-
-		return 1;
-	}
+        mc.player.connection.sendCommand("msg " + lastMessenger + " " + message);
+        return 1;
+    }
 }

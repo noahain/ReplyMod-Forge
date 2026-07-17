@@ -14,48 +14,42 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatListener.class)
 public class ChatListenerMixin {
-    @Inject(
-            method = "handlePlayerChatMessage",
-            at = @At(
-                    value = "HEAD"
-            )
-    )
+    @Inject(method = "handlePlayerChatMessage", at = @At("HEAD"), remap = false)
     private void replymod$handlePlayerChatMessage(
-            PlayerChatMessage chatMessage, GameProfile gameProfile, ChatType.Bound boundChatType, CallbackInfo ci
-    ){
+            PlayerChatMessage chatMessage,
+            GameProfile gameProfile,
+            ChatType.Bound boundChatType,
+            CallbackInfo ci
+    ) {
         ChatTypeDecoration chat = boundChatType.chatType().value().chat();
+        if (chat.parameters().isEmpty()) {
+            return;
+        }
         String name = chat.parameters().getFirst().getSerializedName();
 
-        if(!chat.style().isEmpty()){
-            if(name.equalsIgnoreCase("sender")){
+        if (!chat.style().isEmpty()) {
+            if (name.equalsIgnoreCase("sender")) {
                 ReplyMod.lastMessenger = gameProfile.name();
-            } else {
-                assert boundChatType.targetName().isPresent();
-                ReplyMod.lastMessenger = boundChatType.targetName().get().getString();//.getString();
-                System.out.println(ReplyMod.lastMessenger);
+            } else if (boundChatType.targetName().isPresent()) {
+                ReplyMod.lastMessenger = boundChatType.targetName().get().getString();
             }
         }
     }
 
-    @Inject(
-            method = "handleSystemMessage",
-            at = @At(
-                    value = "HEAD"
-            )
-    )
-    private void replymod$handleSystemMessage(Component message, boolean isOverlay, CallbackInfo ci){
+    @Inject(method = "handleSystemMessage", at = @At("HEAD"), remap = false)
+    private void replymod$handleSystemMessage(Component message, boolean isOverlay, CallbackInfo ci) {
         String string = message.getString();
-
-        if(string.contains("whisper")){
-            String[] messageParts = string.split(" ");
-
-            if(messageParts.length >= 4){
-                if(messageParts[1].equalsIgnoreCase("whisper")){
-                    ReplyMod.lastMessenger = messageParts[3].replace(":", "");
-                }else if(messageParts[1].equalsIgnoreCase("whispers")){
-                    ReplyMod.lastMessenger = messageParts[0];
-                }
-            }
+        if (!string.contains("whisper")) {
+            return;
+        }
+        String[] messageParts = string.split(" ");
+        if (messageParts.length < 4) {
+            return;
+        }
+        if (messageParts[1].equalsIgnoreCase("whisper")) {
+            ReplyMod.lastMessenger = messageParts[3].replace(":", "");
+        } else if (messageParts[1].equalsIgnoreCase("whispers")) {
+            ReplyMod.lastMessenger = messageParts[0];
         }
     }
 }
