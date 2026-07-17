@@ -25,7 +25,7 @@ public class ChatListenerMixin {
         if (chat.parameters().isEmpty()) {
             return;
         }
-        String name = chat.parameters().getFirst().getSerializedName();
+        String name = chat.parameters().get(0).getSerializedName();
 
         if (!chat.style().isEmpty()) {
             if (name.equalsIgnoreCase("sender")) {
