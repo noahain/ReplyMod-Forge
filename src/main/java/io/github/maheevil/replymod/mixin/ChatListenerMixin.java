@@ -7,6 +7,7 @@ import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.ChatTypeDecoration;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
+import net.minecraft.network.chat.Style;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,17 +22,18 @@ public class ChatListenerMixin {
             ChatType.Bound boundChatType,
             CallbackInfo ci
     ) {
-        ChatTypeDecoration chat = boundChatType.chatType().value().chat();
+        ChatTypeDecoration chat = boundChatType.chatType().chat();
         if (chat.parameters().isEmpty()) {
             return;
         }
-        String name = chat.parameters().getFirst().getSerializedName();
+        String name = chat.parameters().get(0).getSerializedName();
+        Style style = chat.style();
 
-        if (!chat.style().isEmpty()) {
+        if (!style.isEmpty()) {
             if (name.equalsIgnoreCase("sender")) {
-                ReplyMod.lastMessenger = gameProfile.name();
-            } else if (boundChatType.targetName().isPresent()) {
-                ReplyMod.lastMessenger = boundChatType.targetName().get().getString();
+                ReplyMod.lastMessenger = gameProfile.getName();
+            } else if (boundChatType.targetName() != null) {
+                ReplyMod.lastMessenger = boundChatType.targetName().getString();
             }
         }
     }
